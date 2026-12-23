@@ -32,7 +32,8 @@ echo "1/4  安装锁文件指定的 Mac 依赖"
 npm ci --include=dev --no-audit --no-fund
 
 echo "2/4  检查原生工程读写与版本配置"
-node --experimental-strip-types --test tests/blend-native.test.cjs tests/release-version.test.cjs tests/blender-project.test.ts
+node --experimental-strip-types --test tests/blend-native.test.cjs tests/release-version.test.cjs \
+    tests/blender-project.test.ts tests/builtin-skill.test.ts
 
 echo "3/4  准备桌面资源，运行发布检查并制作 DMG"
 npm run desktop:pack:mac
@@ -65,9 +66,11 @@ executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = app.directordesk.desktop
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = "$version"
 test -s "$app/Contents/Resources/app.asar"
+test -s "$app/Contents/Resources/LICENSE"
+test -s "$app/Contents/Resources/skills/director-desk/SKILL.md"
 binary="$app/Contents/MacOS/$executable"
 test -x "$binary"
-lipo -verify_arch arm64 "$binary"
+lipo "$binary" -verify_arch arm64
 codesign --verify --deep --strict --verbose=2 "$app"
 
 # 只在一次性构建机上自动启动安装包，避免影响本机已经打开的工程。

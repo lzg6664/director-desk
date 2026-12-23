@@ -67,7 +67,13 @@ test('desktop packaging carries the explicit public references in the app and sh
     assert.ok(referenceFiles.every(file => publicFiles.includes(file)));
     assert.equal(new Set(publicFiles).size, publicFiles.length);
     assert.deepEqual(builder.files.filter((file: string) => file.startsWith('skills/director-desk/')), publicFiles.map(file => 'skills/director-desk/' + file));
-    const external = builder.extraFiles.find((entry: { to: string }) => entry.to === 'skills/director-desk');
-    assert.deepEqual(external.filter, publicFiles);
+    // Mac 签名时不能将说明文件放在 Contents 根目录。
+    assert.equal(builder.extraFiles, undefined);
+    assert.equal(builder.mac.extraFiles, undefined);
+    for (const files of [builder.win.extraFiles, builder.linux.extraFiles, builder.mac.extraResources]) {
+        const external = files.find((entry: { to: string }) => entry.to === 'skills/director-desk');
+        assert.deepEqual(external.filter, publicFiles);
+        assert.ok(files.some((entry: { to: string }) => entry.to === 'LICENSE'));
+    }
     assert.ok(publicFiles.every(file => !/[?*]/.test(file)), 'The skill payload must not include directory globs');
 });
