@@ -4,8 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 
-# 中途失败时保留错误信息，避免把旧安装包当成本次结果。
-trap 'echo "打包未完成，请查看上方出错的步骤。" >&2' ERR
+# 在任务摘要中标出失败行，避免在注解里泄露构建机的本地路径。
+show_build_error() {
+    if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+        echo "::error file=build-mac.command,line=$1::Mac 打包或验证失败，退出码 $2"
+    fi
+    echo "打包未完成，请查看第 $1 行对应的步骤。" >&2
+}
+trap 'show_build_error "$LINENO" "$?"' ERR
 if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
     echo "请在 Apple 芯片 Mac 的原生终端里运行。" >&2
     exit 1
@@ -42,8 +48,11 @@ mounted=0
 detach_image() {
     if [[ "$mounted" == 1 ]]; then
         hdiutil detach "$mount_dir"
+        mounted=0
     fi
-    rmdir "$mount_dir"
+    if [[ -d "$mount_dir" ]]; then
+        rmdir "$mount_dir"
+    fi
 }
 
 trap detach_image EXIT
