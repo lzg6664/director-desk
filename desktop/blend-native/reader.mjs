@@ -1,11 +1,10 @@
 import { open } from 'node:fs/promises';
 import { extname } from 'node:path';
 
-// 0.1.0 的公开场景接口会舍弃原始块。把对底层模块的依赖限制在这个文件内。
-const entry = import.meta.resolve('@arcue/blend');
-const { readBlendFile } = await import(new URL('./blend/file.js', entry));
-const { decompressBlend } = await import(new URL('./blend/decompress.js', entry));
-const { idName, datablocks } = await import(new URL('./blend/ids.js', entry));
+// 0.1.0 的公开场景接口会舍弃原始块。静态引入锁定版本，便于离线技能打包。
+import { readBlendFile } from '../../node_modules/@arcue/blend/dist/src/blend/file.js';
+import { decompressBlend } from '../../node_modules/@arcue/blend/dist/src/blend/decompress.js';
+import { idName, datablocks } from '../../node_modules/@arcue/blend/dist/src/blend/ids.js';
 
 // 与现有桌面文件入口采用同样的单文件上限，解压前后分别检查。
 export const maxBytes = 512 * 1024 * 1024;

@@ -2,6 +2,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const os = require('node:os');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const { publicFiles } = require('../scripts/builtin-skill-files.cjs');
 
 // 两份小型样本由 tests/fixtures/make-native-blend.py 在隔离环境生成。
 const samples = path.join(__dirname, 'fixtures');
@@ -11,6 +15,8 @@ const writer = import('../desktop/blend-native/work-copy.mjs');
 const move = { op: 'move', object: '按钮', location: [0.02, 0, 0] };
 const key = { op: 'key', action: '推进', path: 'location', index: 1, frame: 10, value: 2 };
 const duplicate = { op: 'duplicate', action: '推进', name: '推进副本' };
+const skillTool = 'scripts/blend-tool.mjs';
+const launch = promisify(execFile);
 
 /** 给每次测试单独分配输出目录，避免上次运行留下的文件干扰覆盖保护。 */
 async function fixture(t, version) {
@@ -96,6 +102,39 @@ async function checkIsolation(t, version) {
     assert.deepEqual(await fs.readFile(output), expected);
 }
 
+/** 将离线工具单独带到临时目录，防止测试误用仓库中的解析依赖。 */
+async function checkOfflineTool(t, version) {
+    assert.ok(publicFiles.includes(skillTool));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'director-blend-'));
+    t.after(() => fs.rm(dir, { recursive: true, force: true }));
+    const tool = path.join(dir, path.basename(skillTool));
+    const input = path.join(samples, 'sample-' + version + '.blend');
+    const copy = path.join(dir, '动作 副本.blend');
+    const plan = path.join(dir, '编辑.json');
+    await fs.copyFile(path.resolve('skills/director-desk', skillTool), tool);
+
+    // 只使用脚本和测试工程，核实分发后的读写、复制及撤销行为。
+    const run = async (...args) => {
+        const { stdout } = await launch(process.execPath, [tool, ...args], { cwd: dir });
+        return JSON.parse(stdout);
+    };
+    const catalog = await run('inspect', input);
+    assert.equal(catalog.version, version);
+    await fs.writeFile(plan, JSON.stringify([move, key, duplicate]));
+    const report = await run('copy', input, copy, plan);
+    const result = await run('inspect', copy, duplicate.name);
+    assert.deepEqual(result.curves[0].keys[1], [key.frame, key.value]);
+    assert.deepEqual(result.markers, [{ name: '抵达', frame: 10 }]);
+    await assert.rejects(run('copy', input, copy));
+
+    const restored = path.join(dir, '撤销.blend');
+    await fs.writeFile(plan, JSON.stringify([report.undo]));
+    await run('copy', copy, restored, plan);
+    const after = await run('inspect', restored);
+    assert.deepEqual(after.actions, catalog.actions);
+    assert.equal(after.objects.find(o => o.name === move.object).location[0], Math.fround(0.02));
+}
+
 // 这些检查无需外部文件或 Blender。
 test('拒绝错误文件头、不支持的版本、缺少结构定义的空工程', async () => {
     const { parseBlend } = await reader;
@@ -112,6 +151,7 @@ test('无效的编辑指令不会进入文件读写流程', async () => {
 });
 
 for (const version of ['5.2', '5.3']) {
+    test(version + ' 独立技能无需项目目录即可读写动作和撤销复制', t => checkOfflineTool(t, version));
     test(version + ' 只修改目标位置，其他字节和已有副本保持原样', t => checkIsolation(t, version));
     test(version + ' 原生工程保存、动作复制、独立修改和撤销', t => roundTrip(t, version));
     test(version + ' 原件保护与异常退出', t => failureCases(t, version));
