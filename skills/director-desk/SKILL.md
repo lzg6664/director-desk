@@ -1,9 +1,11 @@
 ---
 name: director-desk
-description: 在导演台或离线 .director 工程中搭景、安排走位和镜头，编写项目的参考视频版、纯文字版配套提示词。
+description: 在导演台或离线 .director 工程中搭景、编排动作和镜头、撰写视频提示词。也可离线查看 Blender 5.2、5.3 原生 .blend 文件，修改物体位置和已有关键帧，复制动作并另存工作副本。
 ---
 
 # 导演台
+
+**先区分交付文件。** 查看或修改原生 `.blend` 时，先读[原生工程读写](references/files.md#原生-blend-工程)，用随包的 `scripts/blend-tool.mjs`。只处理文件时无需收集分镜时长或生成提示词。用户要把场景导入导演台并继续制作 `.director` 时，走[桌面导入](references/files.md#blender-工程导入桌面版)。
 
 开始分镜设计、镜头调度或撰写提示词前，先读 [导演身份与视听摄影](references/director-craft.md) 建立导演与摄影思维，再按任务读取下方对应文档。
 

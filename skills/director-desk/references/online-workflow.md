@@ -1,5 +1,7 @@
 # 导演台核心操作
 
+用户要查看或另存原生 `.blend` 时，先读[原生工程读写](files.md#原生-blend-工程)。本机有完整技能目录和 Node.js 时可用 `scripts/blend-tool.mjs`。仅能调用 MCP 时说明无法直接写回原生文件。`director_import` 用于将场景转换到导演台，不能替代原生副本。
+
 进行分镜调度或撰写提示词前，先读 [导演身份与视听摄影](director-craft.md)（`director_skill({path:"references/director-craft.md"})` 或 `director_help({topic:"directing"})`）建立导演与摄影思维。
 
 默认编辑当前工程的当前戏段。用户要求新建、复制或接拍时另建。普通编辑直接提交，格式未知时可预检。
@@ -27,6 +29,6 @@
 | production | [两种提示词的写作与保存](prompt-writing.md) |
 | media | [媒体、视觉元素与形变](media.md) |
 | physics | [通用物理与动作](physics.md) |
-| files | [路径导入导出、时间轴与设置](files.md) |
+| files | [原生 .blend、路径导入导出、时间轴与设置](files.md) |
 | extensions | [插件、命名版本与自动避障](extensions.md) |
 | project | [离线工程及高级参数](project-format.md) |
