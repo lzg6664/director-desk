@@ -11,6 +11,13 @@ release/
 # Source-only repository: opt in to product source and reproducible tooling.
 /*
 !/.gitignore
+!/.gitattributes
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/mac-arm64.yml
+!/build-mac.command
 !/README.md
 !/README.en.md
 !/LICENSE
@@ -46,6 +53,7 @@ release/
 !/scripts/build-offline-skill.mjs
 !/scripts/build-builtin-skill.mjs
 !/scripts/offline-project-entry.ts
+!/scripts/verify-mac-app.mjs
 !/scripts/prepare-desktop.mjs
 !/scripts/desktop-dev.mjs
 !/scripts/check-release-privacy.mjs
@@ -176,6 +184,7 @@ file-locations.json
 !/scripts/prepare-bundled-lite.mjs
 
 !/docs/blender-import.md
+!/docs/blend-native.md
 
 !/scripts/test-blender-import.mjs
 !/scripts/test-blender-materials.mjs

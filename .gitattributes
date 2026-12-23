@@ -1,0 +1,3 @@
+/build-mac.command text eol=lf
+/.github/workflows/mac-arm64.yml text eol=lf
+/tests/fixtures/*.blend binary

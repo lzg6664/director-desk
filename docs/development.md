@@ -44,13 +44,31 @@ npm run build
 npm run desktop:pack
 ```
 
-macOS（Apple Silicon）构建 DMG：
+## Apple 芯片 Mac 一键打包
+
+在 M 系列 Mac 上使用一份独立的源码目录。安装原生 arm64 版 Node.js 24 或更高版本、npm 和 Google Chrome，首次打包需要联网。双击根目录的 `build-mac.command`。也可以在项目根目录运行以下命令。
+
+```bash
+bash ./build-mac.command
+```
+
+脚本会执行 `npm ci`，按锁文件重新安装当前目录的依赖。不要把 Windows 的 `node_modules` 带到 Mac。接着运行原生工程、导入和版本测试，复用原打包命令，执行发布隐私检查。脚本只读挂载生成的 DMG，检查应用标识、版本、arm64 架构、打包资源和临时签名。结束后卸载镜像，在 Finder 显示安装包。Chrome 装在其他目录时，可以先设置 `CHROME_PATH` 指向可执行文件。
+
+构建产物位于 `release/DirectorDesk-<版本>-arm64.dmg`，旁边有同名的 `.sha256` 校验文件。采用本地临时签名，未使用 Developer ID 签名或 Apple 公证。它供测试使用，在其他 Mac 上可能受系统限制。macOS 版暂不提供应用内自动更新。
+
+### GitHub Actions 构建
+
+推送到 `build/mac-arm64` 会执行 [.github/workflows/mac-arm64.yml](../.github/workflows/mac-arm64.yml)。首次使用 fork 时需要在 GitHub 的 Actions 页启用工作流。成功后在这次运行的 Artifacts 区下载 `DirectorDesk-mac-arm64`，保留 14 天。构建机还会从镜像启动应用并检查舞台、时间轴和桌面接口。只上传 DMG 和校验文件，不创建 Release。
+
+第一阶段的 [原生工程读写](blend-native.md) 可在源码目录通过 Node.js 使用，桌面导入菜单仍沿用原有路径。视频反推的本地运行环境目前限 Windows 和 Linux x64。
+
+### 仅执行原有打包命令
 
 ```bash
 npm run desktop:pack:mac
 ```
 
-网页产物位于 `dist/`，桌面交付文件位于 `release/`（Windows 为 `DirectorDesk-Setup-<版本>.exe`，macOS 为 `DirectorDesk-<版本>-arm64.dmg`）。桌面构建使用本机 Chrome，可通过 `CHROME_PATH` 指定浏览器。macOS 包未做签名和公证，首次打开如被 Gatekeeper 拦截，请右键点击应用选择“打开”；macOS 版暂不支持应用内自动更新，请从发布页下载新版本。
+网页产物位于 `dist/`，桌面交付文件位于 `release/`。Windows 安装包为 `DirectorDesk-Setup-<版本>.exe`。
 
 发布 Windows GitHub Release 时，将构建生成的 `release/latest.yml` 与同版本安装包一起上传，保留文件名。更新客户端按清单校验下载包；缺少清单的历史 Release 仍可检测版本并打开下载页。
 

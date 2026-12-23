@@ -18,7 +18,13 @@ const rules = [
     ['embedded-authorization', /Bearer\s+[A-Za-z0-9_.-]{20,}/],
     ['development-hook', /__director|sourceMappingURL\s*=/],
 ];
-const privateTerms = new Set([os.homedir(), path.resolve('.'), process.env.USERNAME, path.basename(os.homedir())].filter(s => s && s.length >= 4));
+// GitHub 托管 Mac 的公共账号名也是 lite-runner.cjs 文件名的一部分。
+// 始终检查完整目录和显式私密词，本机与自托管环境仍检查账号名。
+const hostedMac = process.platform === 'darwin' && process.env.GITHUB_ACTIONS === 'true'
+    && process.env.RUNNER_ENVIRONMENT === 'github-hosted' && os.homedir() === '/Users/runner';
+const accountNames = [process.env.USERNAME, path.basename(os.homedir())]
+    .filter(s => s && s.length >= 4 && !(hostedMac && s === 'runner'));
+const privateTerms = new Set([os.homedir(), path.resolve('.'), ...accountNames]);
 // Optional local additions: actual names, internal URLs, project names, dialogue, credentials.
 // This file is excluded from release payloads and never copied into the manifest.
 try {

@@ -6,6 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "blend": "node desktop/blend-native/cli.mjs",
     "predev": "node scripts/build-builtin-skill.mjs",
     "prebuild": "node scripts/build-builtin-skill.mjs",
     "dev": "vite --host 127.0.0.1",
@@ -30,6 +31,7 @@
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
+    "@arcue/blend": "0.1.0",
     "cannon-es": "0.20.0",
     "mediabunny": "1.55.7",
     "three": "0.185.1"

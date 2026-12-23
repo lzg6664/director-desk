@@ -31,8 +31,8 @@ module.exports = {
         createDesktopShortcut: true, createStartMenuShortcut: true, shortcutName: '导演台',
         runAfterFinish: false, deleteAppDataOnUninstall: false, differentialPackage: false,
         artifactName: `DirectorDesk-Setup-${version}.\${ext}`, uninstallDisplayName: `导演台 ${version}`, installerLanguages: ['zh_CN', 'en_US'] },
-    // Unsigned build: skip keychain probing so packaging works without a Developer ID certificate.
-    mac: { target: [{ target: 'dmg', arch: ['arm64'] }], icon: path.join(__dirname, 'icon.icns'), identity: null,
+    // Apple 芯片测试包使用本地临时签名，不涉及开发者证书或公证。
+    mac: { target: [{ target: 'dmg', arch: ['arm64'] }], icon: path.join(__dirname, 'icon.icns'), identity: '-',
         category: 'public.app-category.video', artifactName: `DirectorDesk-${version}-\${arch}.\${ext}` },
     dmg: { title: `导演台 ${version}`, writeUpdateInfo: false },
     linux: { target: [{ target: 'AppImage', arch: ['x64'] }, { target: 'tar.gz', arch: ['x64'] }], executableName: 'DirectorDesk',
